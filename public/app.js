@@ -150,7 +150,17 @@ const App = {
       linksDirty: false,
       savingLinks: false,
       editingLinkIndex: null,
-      lf: { title: "", siteurl: "", imgurl: "", tags: "", desc: "", weight: 0, enabled: true },
+      lf: {
+        title: "",
+        siteurl: "",
+        imgurl: "",
+        tags: "",
+        desc: "",
+        weight: 0,
+        enabled: true,
+        recommended: false,
+        recommendedTheme: "gold",
+      },
     };
   },
 
@@ -1109,13 +1119,26 @@ const App = {
     resetLinkForm() {
       this.editingLinkIndex = null;
       this.lfExtra = [];
-      Object.assign(this.lf, { title: "", siteurl: "", imgurl: "", tags: "", desc: "", weight: 0, enabled: true });
+      Object.assign(this.lf, {
+        title: "",
+        siteurl: "",
+        imgurl: "",
+        tags: "",
+        desc: "",
+        weight: 0,
+        enabled: true,
+        recommended: false,
+        recommendedTheme: "gold",
+      });
     },
     fillLinkForm(link, index) {
       this.resetLinkForm();
       this.editingLinkIndex = index;
-      // 携带博客侧额外字段（recommended / previewurl 等），编辑后不丢失
-      this.lfExtra = Array.isArray(link.extra) ? link.extra.slice() : [];
+      // 携带博客侧额外字段（previewurl 等），编辑后不丢失；
+      // recommended / recommendedTheme 已由独立字段接管，从 extra 中剔除避免重复写
+      this.lfExtra = (Array.isArray(link.extra) ? link.extra : []).filter(
+        (line) => !/^s*recommended(Theme)?s*:/.test(line),
+      );
       Object.assign(this.lf, {
         title: link.title,
         siteurl: link.siteurl,
@@ -1124,6 +1147,8 @@ const App = {
         desc: link.desc || "",
         weight: link.weight ?? 0,
         enabled: link.enabled,
+        recommended: Boolean(link.recommended),
+        recommendedTheme: link.recommendedTheme || "gold",
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
@@ -1140,6 +1165,8 @@ const App = {
         desc: this.lf.desc.trim(),
         weight: Math.trunc(Number(this.lf.weight) || 0),
         enabled: this.lf.enabled,
+        recommended: Boolean(this.lf.recommended),
+        recommendedTheme: this.lf.recommendedTheme || "gold",
       };
       if (this.lfExtra && this.lfExtra.length) link.extra = this.lfExtra.slice();
       if (this.editingLinkIndex === null) this.links.push(link);
@@ -1150,6 +1177,12 @@ const App = {
     },
     toggleLink(i) {
       this.links[i].enabled = !this.links[i].enabled;
+      this.linksDirty = true;
+    },
+    toggleRecommend(i) {
+      const next = !this.links[i].recommended;
+      this.links[i].recommended = next;
+      if (next && !this.links[i].recommendedTheme) this.links[i].recommendedTheme = "gold";
       this.linksDirty = true;
     },
     async deleteLink(link, i) {

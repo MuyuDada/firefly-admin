@@ -339,6 +339,49 @@
 	/* ---------- 表单定义 ---------- */
 
 	const FORMS = {
+		"effectsConfig.ts": {
+			label: "特效",
+			groups: [
+				{
+					title: "开关",
+					fields: [
+						{ key: "enable", depth: 1, block: ["export const sakuraConfig"], type: "boolean", label: "樱花飘落" },
+						{ key: "enable", depth: 1, block: ["export const cursorConfig"], type: "boolean", label: "自定义光标（缓动圆点）" },
+						{ key: "enable", depth: 1, block: ["export const clickParticleConfig"], type: "boolean", label: "点击粒子" },
+						{ key: "enable", depth: 1, block: ["export const fairyDustConfig"], type: "boolean", label: "星尘拖尾" },
+						{ key: "enable", depth: 1, block: ["export const inputFireConfig"], type: "boolean", label: "输入火焰" },
+					],
+				},
+				{
+					title: "樱花",
+					fields: [
+						{ key: "sakuraNum", depth: 1, block: ["export const sakuraConfig"], type: "number", label: "花瓣数量", min: 0, max: 100 },
+					],
+				},
+				{
+					title: "自定义光标",
+					fields: [
+						{ key: "size", depth: 1, block: ["export const cursorConfig"], type: "number", label: "直径（px）", min: 4, max: 80 },
+						{ key: "color", depth: 1, block: ["export const cursorConfig"], type: "string", label: "颜色（CSS 颜色值）" },
+						{ key: "nativeCursor", depth: 1, block: ["export const cursorConfig"], type: "enum", options: ["dot", "none", "default"], label: "原生光标" },
+					],
+				},
+				{
+					title: "星尘拖尾",
+					fields: [
+						{ key: "glyph", depth: 1, block: ["export const fairyDustConfig"], type: "string", label: "字符" },
+						{ key: "fontSize", depth: 1, block: ["export const fairyDustConfig"], type: "number", label: "字号（px）", min: 8, max: 60 },
+					],
+				},
+				{
+					title: "输入火焰",
+					fields: [
+						{ key: "colorful", depth: 1, block: ["export const inputFireConfig"], type: "boolean", label: "随机彩色" },
+						{ key: "shake", depth: 1, block: ["export const inputFireConfig"], type: "boolean", label: "输入时抖动页面" },
+					],
+				},
+			],
+		},
 		"siteConfig.ts": {
 			label: "站点信息",
 			groups: [

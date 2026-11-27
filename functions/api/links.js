@@ -119,7 +119,17 @@ function pickString(obj, key) {
   return (m[1] !== undefined ? m[1] : m[2]).replace(/\\(["'\\])/g, "$1");
 }
 
-const KNOWN_KEYS = new Set(["title", "imgurl", "desc", "siteurl", "tags", "weight", "enabled"]);
+const KNOWN_KEYS = new Set([
+	"title",
+	"imgurl",
+	"desc",
+	"siteurl",
+	"tags",
+	"weight",
+	"enabled",
+	"recommended",
+	"recommendedTheme",
+]);
 const KEY_LINE_RE = /^([A-Za-z_$][\w$]*)\s*:\s*(.*)$/;
 
 // 单行未知字段（如 recommended / previewurl / recommendedTheme）：原行保留，
@@ -177,6 +187,10 @@ export function parseLink(obj) {
     tags: pickTags(obj),
     weight: Number((obj.match(/weight\s*:\s*(-?\d+)/) || [])[1] || 0),
     enabled: (obj.match(/enabled\s*:\s*(true|false)/) || [])[1] !== "false",
+    // 推荐置顶：标了 recommended 的条目会进入博客友链页的置顶区
+    recommended: (obj.match(/\brecommended\s*:\s*(true|false)/) || [])[1] === "true",
+    // 徽章主题：gold（默认）/ silver / purple
+    recommendedTheme: pickString(obj, "recommendedTheme"),
   };
   const extra = pickExtras(obj);
   if (extra.length) link.extra = extra;
@@ -199,6 +213,10 @@ function serializeObject(link) {
     `\t\tweight: ${Number(link.weight) || 0},`,
     `\t\tenabled: ${link.enabled !== false},`,
   ];
+  // 推荐置顶：仅 true 时写 recommended；主题单独保留（即使是无效的孤儿字段也不擅自删除）
+  if (link.recommended) lines.push("\t\trecommended: true,");
+  const theme = String(link.recommendedTheme || "").trim();
+  if (theme && theme !== "gold") lines.push(`\t\trecommendedTheme: ${q(theme)},`);
   // 保留博客侧额外字段（recommended / recommendedTheme / previewurl 等）
   for (const line of link.extra || []) lines.push("\t\t" + String(line).replace(/^\s+/, ""));
   lines.push("\t}");
@@ -212,10 +230,20 @@ function serializeLink(link) {
 // 未改动的条目：原样回写，保住行内注释与原格式
 function rawUnchanged(link, raw) {
   const orig = parseLink(raw);
+  // gold 是默认主题，显式写与不写等价，比较时归一化，避免无意义重写
+  const normTheme = (t) => {
+    const v = String(t || "").trim();
+    return v === "gold" ? "" : v;
+  };
   const same = ["title", "imgurl", "desc", "siteurl", "weight", "enabled"].every(
     (k) => String(orig[k]) === String(link[k]),
   );
-  return same && JSON.stringify(orig.tags) === JSON.stringify(link.tags || []);
+  return (
+    same &&
+    JSON.stringify(orig.tags) === JSON.stringify(link.tags || []) &&
+    Boolean(orig.recommended) === Boolean(link.recommended) &&
+    normTheme(orig.recommendedTheme) === normTheme(link.recommendedTheme)
+  );
 }
 
 // 在数组段内做局部替换：只重写改动/新增的条目，其余（含被注释掉的模板条目）原样保留。
@@ -274,6 +302,17 @@ function normalizeLink(raw) {
         .slice(0, 6),
       weight: Number.isFinite(Number(raw.weight)) ? Math.trunc(Number(raw.weight)) : 0,
       enabled: raw.enabled !== false,
+      // 推荐置顶：必须在这里保留，否则保存时推荐标记会被整体清空
+      recommended: raw.recommended === true,
+      recommendedTheme: String(raw.recommendedTheme || "").trim(),
+      // 博客侧额外字段（previewurl / recommendedLabel 等）：原样透传
+      ...(Array.isArray(raw.extra) && raw.extra.length
+        ? {
+            extra: raw.extra
+              .map((line) => String(line).replace(/[\r\n]+/g, " ").trim())
+              .filter((line) => line && !/^\s*recommended(Theme)?\s*:/.test(line)),
+          }
+        : {}),
     },
   };
 }

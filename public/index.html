@@ -810,6 +810,18 @@
                       <span class="field-label">启用</span>
                       <el-switch v-model="lf.enabled"></el-switch>
                     </div>
+                    <div class="field">
+                      <span class="field-label">推荐置顶<span class="muted" style="margin-left: 6px">进置顶区</span></span>
+                      <el-switch v-model="lf.recommended"></el-switch>
+                    </div>
+                    <div class="field" v-if="lf.recommended">
+                      <span class="field-label">推荐徽章</span>
+                      <el-select v-model="lf.recommendedTheme" style="width: 100%">
+                        <el-option label="金色（默认）" value="gold"></el-option>
+                        <el-option label="银色" value="silver"></el-option>
+                        <el-option label="紫色" value="purple"></el-option>
+                      </el-select>
+                    </div>
                   </div>
                   <div class="actions-row">
                     <span class="flex-spacer"></span>
@@ -832,6 +844,7 @@
                     <div class="link-info">
                       <div class="link-head">
                         <span class="link-title">{{ link.title }}</span>
+                        <el-tag v-if="link.recommended" size="small" type="warning" effect="dark">推荐</el-tag>
                         <el-tag size="small" :type="link.enabled ? 'success' : 'info'">{{ link.enabled ? "启用" : "停用" }}</el-tag>
                       </div>
                       <p class="link-desc">{{ link.desc }}</p>
@@ -843,6 +856,7 @@
                     <div class="post-actions">
                       <el-button size="small" text type="primary" @click="fillLinkForm(link, i)">编辑</el-button>
                       <el-button size="small" text @click="toggleLink(i)">{{ link.enabled ? "停用" : "启用" }}</el-button>
+                      <el-button size="small" text type="warning" @click="toggleRecommend(i)">{{ link.recommended ? "取消置顶" : "置顶" }}</el-button>
                       <el-button size="small" text type="danger" @click="deleteLink(link, i)">删除</el-button>
                     </div>
                   </div>
@@ -907,8 +921,8 @@
     <script src="/vendor/element-plus.full.min.js"></script>
     <script src="/vendor/zh-cn.min.js"></script>
     <script src="/vendor/element-icons.iife.min.js"></script>
-    <script src="/config-forms.js?v=3.5"></script>
-    <script src="/app.js?v=3.5"></script>
+    <script src="/config-forms.js?v=3.6"></script>
+    <script src="/app.js?v=3.6"></script>
     <script src="/login.js?v=2"></script>
   </body>
 </html>
